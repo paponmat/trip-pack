@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TripPack — จัดกระเป๋าเดินทาง &amp; ยาตามสภาพอากาศ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-soft: #e0f2fe;
+      --brand-ink: #ffffff;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .header-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .header-progress.hidden { display: none; }
+
+    .mini-bar {
+      width: 80px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .container {
+        grid-template-columns: 380px 1fr;
+      }
+      .setup-panel {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card-title {
+      margin: 0 0 16px;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Weather Radio Cards */
+    .weather-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .weather-option {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface);
+      transition: all 0.15s;
+      margin-bottom: 0;
+    }
+
+    .weather-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .weather-option:hover {
+      background: var(--surface-alt);
+    }
+
+    .weather-option:has(input:checked) {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-hover);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+
+    .weather-opt-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .weather-opt-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .weather-option:has(input:checked) .weather-opt-sub {
+      color: var(--brand-hover);
+    }
+
+    .duration-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-soft);
+      color: var(--brand-hover);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .duration-pill.error {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface);
+      transition: all 0.15s;
+      margin-bottom: 0;
+    }
+
+    .chip-check input {
+      accent-color: var(--brand);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .chip-check:has(input:checked) {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-hover);
+      font-weight: 600;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: var(--brand-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover { background: var(--surface-alt); }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-msg.show { display: block; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .empty-icon {
+      font-size: 44px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .empty-state p {
+      margin: 0 auto 20px;
+      max-width: 460px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .feature-pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--ink-secondary);
+    }
+
+    /* Results Area */
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .results-stack.hidden { display: none; }
+
+    /* Weather Summary Banner */
+    .weather-card {
+      background: linear-gradient(135deg, #0c4a6e, #0284c7);
+      color: #ffffff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .weather-loc {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .weather-dates {
+      margin: 2px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .weather-stat {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+
+    .weather-stat-label {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .weather-stat-val {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .weather-advice {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Checklist Sections */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .sub-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin: 16px 0 8px;
+    }
+
+    .sub-heading:first-of-type { margin-top: 4px; }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .check-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .check-item.checked {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+
+    .check-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .check-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .check-item.checked .item-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-btn:hover { background: var(--surface-alt); }
+
+    .qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 0 4px;
+    }
+
+    .add-custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .add-custom-row input {
+      flex: 1;
+    }
+
+    /* Alert & Disclaimer */
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #78350f;
+      margin-top: 16px;
+    }
+
+    .alert-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--warn);
+      font-size: 14px;
+    }
+
+    .alert-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .alert-box li {
+      margin-bottom: 4px;
+    }
+
+    .altitude-alert {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧳</div>
+        <div>
+          <h1 class="brand-title">TripPack</h1>
+          <p class="brand-sub">วางแผนจัดกระเป๋า เสื้อผ้า และยาตามสภาพอากาศ</p>
+        </div>
+      </div>
+      <div id="headerProgress" class="header-progress hidden" aria-live="polite">
+        <span id="progressText">จัดแล้ว 0 / 0</span>
+        <div class="mini-bar"><div id="progressFill" class="mini-bar-fill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Panel: Trip Input Form -->
+    <section class="card setup-panel" aria-label="ข้อมูลการเดินทาง">
+      <h2 class="card-title">✈️ ข้อมูลทริปของคุณ</h2>
+
+      <form id="tripForm" novalidate>
+        <div class="form-group">
+          <label>สภาพอากาศปลายทาง</label>
+          <div class="weather-grid">
+            <label class="weather-option">
+              <input type="radio" name="weatherType" value="hot">
+              <span class="weather-opt-title">☀️ ร้อน / ชื้น</span>
+              <span class="weather-opt-sub">มากกว่า 25°C</span>
+            </label>
+            <label class="weather-option">
+              <input type="radio" name="weatherType" value="mild" checked>
+              <span class="weather-opt-title">🌤️ เย็นสบาย</span>
+              <span class="weather-opt-sub">16°C – 25°C</span>
+            </label>
+            <label class="weather-option">
+              <input type="radio" name="weatherType" value="cold">
+              <span class="weather-opt-title">🧥 หนาว</span>
+              <span class="weather-opt-sub">6°C – 15°C</span>
+            </label>
+            <label class="weather-option">
+              <input type="radio" name="weatherType" value="freezing">
+              <span class="weather-opt-title">❄️ หนาวจัด / หิมะ</span>
+              <span class="weather-opt-sub">ต่ำกว่า 6°C</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>สภาพอากาศเพิ่มเติม (ตัวเลือกเสริม)</label>
+          <div class="checkbox-grid">
+            <label class="chip-check">
+              <input type="checkbox" id="rainyCheck"> 🌧️ มีโอกาสฝนตก
+            </label>
+            <label class="chip-check">
+              <input type="checkbox" id="altitudeCheck"> ⛰️ พื้นที่สูง (&gt; 2,500 ม.)
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="startDate">วันเดินทางไป</label>
+            <input type="date" id="startDate" required>
+          </div>
+          <div class="form-group">
+            <label for="endDate">วันเดินทางกลับ</label>
+            <input type="date" id="endDate" required>
+          </div>
+        </div>
+
+        <div id="durationBadge" class="duration-pill" style="display:none;"></div>
+
+        <div class="form-group">
+          <label for="laundrySelect">แผนการซักผ้าระหว่างทริป (ตัวเลือกเสริม)</label>
+          <select id="laundrySelect">
+            <option value="0">ไม่ซักผ้าระหว่างทริป</option>
+            <option value="3">ซักผ้าทุก 3 วัน</option>
+            <option value="5">ซักผ้าทุก 5 วัน</option>
+            <option value="7">ซักผ้าทุก 7 วัน</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>กิจกรรมพิเศษระหว่างทริป (ตัวเลือกเสริม)</label>
+          <div class="checkbox-grid">
+            <label class="chip-check">
+              <input type="checkbox" name="activity" value="hiking"> 🥾 เดินป่า/กลางแจ้ง
+            </label>
+            <label class="chip-check">
+              <input type="checkbox" name="activity" value="snow"> ⛷️ เล่นหิมะ/สกี
+            </label>
+            <label class="chip-check">
+              <input type="checkbox" name="activity" value="formal"> 👔 ประชุมทางการ
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="generateBtn" class="btn btn-primary">
+          คำนวณรายการเสื้อผ้าและยา
+        </button>
+        <div id="formError" class="error-msg" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- Right Panel: Results & Checklists -->
+    <section aria-label="ผลลัพธ์และเช็กลิสต์">
+      <div id="emptyState" class="card empty-state">
+        <div class="empty-icon" aria-hidden="true">🌤️</div>
+        <h2>พร้อมช่วยคุณจัดกระเป๋าแล้ว</h2>
+        <p>เลือกสภาพอากาศที่คาดว่าจะเจอและวันเดินทางทางด้านซ้าย ระบบจะคำนวณจำนวนเสื้อผ้าและชุดยาที่เหมาะสมให้อัตโนมัติทันทีโดยไม่ต้องต่ออินเทอร์เน็ต</p>
+        <div class="feature-pills">
+          <span class="feature-pill">เลือกสภาพอากาศได้ทันที</span>
+          <span class="feature-pill">คำนวณจำนวนเสื้อผ้าตามวัน &amp; รอบซัก</span>
+          <span class="feature-pill">แนะนำยาเฉพาะภูมิภาค + คำเตือนกฎหมาย</span>
+        </div>
+      </div>
+
+      <div id="resultsArea" class="results-stack hidden">
+        <!-- Weather Summary -->
+        <div class="card weather-card">
+          <div class="weather-top">
+            <div>
+              <h2 class="weather-loc" id="weatherLoc">-</h2>
+              <p class="weather-dates" id="weatherDates">-</p>
+            </div>
+          </div>
+
+          <div class="weather-metrics">
+            <div class="weather-stat">
+              <div class="weather-stat-label">ช่วงอุณหภูมิ</div>
+              <div class="weather-stat-val" id="weatherTemp">-</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label">ฝน / หิมะ</div>
+              <div class="weather-stat-val" id="weatherRain">-</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label">สภาพอากาศโดยรวม</div>
+              <div class="weather-stat-val" id="weatherCond">-</div>
+            </div>
+          </div>
+
+          <div class="weather-advice" id="weatherAdvice">
+            <span>💡</span>
+            <span id="weatherAdviceText">-</span>
+          </div>
+        </div>
+
+        <!-- Clothing Checklist -->
+        <div class="card">
+          <div class="section-header">
+            <h2>👕 รายการเสื้อผ้าและเครื่องแต่งกาย</h2>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="count-badge" id="clothingCountBadge">0 / 0</span>
+              <button type="button" id="resetChecksBtn" class="btn btn-secondary">ล้างติ๊กถูก</button>
+            </div>
+          </div>
+
+          <ul id="clothingList" class="checklist"></ul>
+
+          <div class="add-custom-row">
+            <input type="text" id="customClothInput" placeholder="เพิ่มรายการเสื้อผ้าเอง (เช่น หมวกแก๊ป)...">
+            <button type="button" id="addClothBtn" class="btn btn-secondary">+ เพิ่ม</button>
+          </div>
+        </div>
+
+        <!-- Medicine Checklist -->
+        <div class="card">
+          <div class="section-header">
+            <h2>💊 ยาและเวชภัณฑ์ที่ควรพก</h2>
+            <span class="count-badge" id="medCountBadge">0 / 0</span>
+          </div>
+
+          <div id="altitudeAlert" class="altitude-alert" style="display:none;">
+            <strong>⚠️ แจ้งเตือนพื้นที่สูง (&gt; 2,500 เมตร):</strong> พื้นที่สูงมีความเสี่ยงเกิดโรคแพ้ความสูง (AMS) ควรปรึกษาแพทย์ล่วงหน้าเกี่ยวกับยาป้องกัน เช่น Acetazolamide
+          </div>
+
+          <div class="sub-heading">ชุดยาสามัญพื้นฐาน (แนะนำทุกทริป)</div>
+          <ul id="baseMedList" class="checklist"></ul>
+
+          <div class="sub-heading">ยาเฉพาะตามสภาพอากาศและภูมิภาค</div>
+          <ul id="regionMedList" class="checklist"></ul>
+
+          <div class="alert-box">
+            <strong>⚠️ ข้อควรระวังทางกฎหมายและคำแนะนำทางการแพทย์</strong>
+            <ul>
+              <li><strong>ยาควบคุมในต่างประเทศ:</strong> ยาบางชนิดที่ซื้อได้ทั่วไปในไทยอาจผิดกฎหมายในบางประเทศ เช่น ยาแก้หวัดที่มีส่วนผสมของ <em>Pseudoephedrine</em> (ห้ามนำเข้าญี่ปุ่น) หรือยาแก้ปวดกลุ่ม <em>Codeine</em></li>
+              <li><strong>การพกพายา:</strong> ควรเก็บยาไว้ในแผงหรือซองเดิมที่มีฉลากภาษาอังกฤษชัดเจน และพกใบรับรองแพทย์หากมียาประจำตัวที่ต้องใช้เข็มหรือปริมาณมาก</li>
+              <li><strong>ความรับผิดชอบทางการแพทย์:</strong> รายการยาข้างต้นเป็นคำแนะนำเบื้องต้นสำหรับผู้มีสุขภาพปกติ หากมีโรคประจำตัว ตั้งครรภ์ หรือแพ้ยา โปรดปรึกษาแพทย์หรือเภสัชกรก่อนเดินทาง</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WEATHER_PRESETS = {
+      hot: {
+        title: "ร้อน / ชื้น",
+        tempRange: "> 25°C",
+        minT: 26,
+        maxT: 33,
+        hasSnow: false,
+        advice: "เลือกเสื้อผ้าที่ระบายอากาศได้ดี พกครีมกันแดดและดื่มน้ำให้เพียงพอ"
+      },
+      mild: {
+        title: "เย็นสบาย",
+        tempRange: "16°C – 25°C",
+        minT: 18,
+        maxT: 24,
+        hasSnow: false,
+        advice: "แต่งกายสบายๆ และมีเสื้อคลุมบางๆ ติดตัวสำหรับช่วงที่ลมพัดหรือเข้าอาคารแอร์"
+      },
+      cold: {
+        title: "หนาว",
+        tempRange: "6°C – 15°C",
+        minT: 8,
+        maxT: 14,
+        hasSnow: false,
+        advice: "พกสเวตเตอร์และโค้ทหรือแจ็กเก็ตบุนวม โดยเฉพาะช่วงเช้าและกลางคืน"
+      },
+      freezing: {
+        title: "หนาวจัด / มีหิมะ",
+        tempRange: "< 6°C",
+        minT: -2,
+        maxT: 4,
+        hasSnow: true,
+        advice: "ควรแต่งกายแบบหลายชั้น (Layering) เน้นฮีทเทค เสื้อขนเป็ด ถุงมือ และหมวกไหมพรม"
+      }
+    };
+
+    const STORAGE_KEY = "trippack_state_v2";
+
+    // DOM Elements
+    const rainyCheck = document.getElementById("rainyCheck");
+    const altitudeCheck = document.getElementById("altitudeCheck");
+    const startDateInput = document.getElementById("startDate");
+    const endDateInput = document.getElementById("endDate");
+    const durationBadge = document.getElementById("durationBadge");
+    const laundrySelect = document.getElementById("laundrySelect");
+    const tripForm = document.getElementById("tripForm");
+    const formError = document.getElementById("formError");
+
+    const emptyState = document.getElementById("emptyState");
+    const resultsArea = document.getElementById("resultsArea");
+    const headerProgress = document.getElementById("headerProgress");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    const weatherLoc = document.getElementById("weatherLoc");
+    const weatherDates = document.getElementById("weatherDates");
+    const weatherTemp = document.getElementById("weatherTemp");
+    const weatherRain = document.getElementById("weatherRain");
+    const weatherCond = document.getElementById("weatherCond");
+    const weatherAdviceText = document.getElementById("weatherAdviceText");
+
+    const clothingList = document.getElementById("clothingList");
+    const clothingCountBadge = document.getElementById("clothingCountBadge");
+    const baseMedList = document.getElementById("baseMedList");
+    const regionMedList = document.getElementById("regionMedList");
+    const medCountBadge = document.getElementById("medCountBadge");
+    const altitudeAlert = document.getElementById("altitudeAlert");
+
+    const customClothInput = document.getElementById("customClothInput");
+    const addClothBtn = document.getElementById("addClothBtn");
+    const resetChecksBtn = document.getElementById("resetChecksBtn");
+
+    let appState = null;
+
+    // Date Calculation
+    function updateDurationBadge() {
+      const s = startDateInput.value;
+      const e = endDateInput.value;
+      if (!s || !e) {
+        durationBadge.style.display = "none";
+        return null;
+      }
+      const start = new Date(s + "T00:00:00");
+      const end = new Date(e + "T00:00:00");
+      const diffDays = Math.round((end - start) / 86400000) + 1;
+      durationBadge.style.display = "inline-flex";
+      if (diffDays < 1) {
+        durationBadge.className = "duration-pill error";
+        durationBadge.textContent = "วันกลับต้องไม่ก่อนวันเดินทางไป";
+        return null;
+      }
+      const nights = diffDays - 1;
+      durationBadge.className = "duration-pill";
+      durationBadge.textContent = `ระยะเวลาทริป: ${diffDays} วัน ${nights} คืน`;
+      return { days: diffDays, nights, start, end };
+    }
+
+    startDateInput.addEventListener("change", updateDurationBadge);
+    endDateInput.addEventListener("change", updateDurationBadge);
+
+    function showError(msg) {
+      formError.textContent = msg;
+      formError.classList.add("show");
+    }
+
+    function hideError() {
+      formError.textContent = "";
+      formError.classList.remove("show");
+    }
+
+    // Packing Logic
+    function buildPackingPlan(N, laundryEvery, activities, weather) {
+      const { minT, maxT, isRainy, hasSnow, isHighAltitude } = weather;
+      const clothing = [];
+      let idCounter = 1;
+      const addCloth = (name, qty, note) => {
+        clothing.push({ id: `c_${idCounter++}`, name, qty: Math.max(1, qty), note, checked: false });
+      };
+
+      const underwearQty = laundryEvery > 0 ? Math.min(N + 1, laundryEvery + 2) : N + 1;
+      const topsQty = laundryEvery > 0 ? Math.min(N, laundryEvery + 1) : N;
+      const bottomsQty = laundryEvery > 0 ? Math.min(Math.ceil(N / 2), Math.ceil(laundryEvery / 2) + 1) : Math.ceil(N / 2);
+      const sleepwearQty = N >= 5 ? 2 : 1;
+
+      addCloth("ชุดชั้นใน", underwearQty, laundryEvery > 0 ? `ปรับตามรอบซักทุก ${laundryEvery} วัน` : `สูตร N+1 เผื่อฉุกเฉิน 1 ชุด`);
+      addCloth("ถุงเท้า", underwearQty, minT < 6 ? "แนะนำแบบหนา" : `สูตร N+1`);
+
+      if (maxT > 25) {
+        addCloth("เสื้อตัวใน / เสื้อยืดระบายอากาศ", topsQty, "อากาศร้อน (>25°C)");
+        addCloth("กางเกงขาสั้น / กระโปรง", bottomsQty, "ระบายอากาศได้ดี");
+        addCloth("หมวกกันแดด และแว่นกันแดด", 1, "ป้องกันแสงแดด");
+      } else if (minT >= 16) {
+        addCloth("เสื้อแขนยาวบาง / เสื้อตัวใน", topsQty, "อากาศเย็นสบาย (16–25°C)");
+        addCloth("กางเกงขายาว", bottomsQty, "ใส่ซ้ำได้ 2 วัน/ตัว");
+        addCloth("เสื้อคลุม / คาร์ดิแกน", N >= 5 ? 2 : 1, "สำหรับช่วงเช้า-ค่ำ");
+      } else if (minT >= 6) {
+        addCloth("เสื้อตัวใน / เสื้อชั้นในกันหนาว", topsQty, "อากาศหนาว (6–15°C)");
+        addCloth("กางเกงขายาว", bottomsQty, "ผ้าหนาหรือยีนส์");
+        addCloth("สเวตเตอร์ / เสื้อไหมพรม", Math.max(1, Math.ceil(topsQty / 2)), "ใส่ทับชั้นใน");
+        addCloth("โค้ทหรือแจ็กเก็ตบุนวม", N >= 5 ? 2 : 1, "กันลมและความหนาว");
+        addCloth("ผ้าพันคอ", 1, "เพิ่มความอบอุ่นช่วงคอ");
+      } else {
+        addCloth("เสื้อฮีทเทค (Heattech) ตัวใน", topsQty, "หนาวจัด (<6°C)");
+        addCloth("กางเกงกันหนาว / เลกกิ้งบุขน", bottomsQty, "ใส่คู่ฮีทเทคท่อนล่าง");
+        addCloth("สเวตเตอร์ / ฟลีซ", Math.max(1, Math.ceil(topsQty / 2)), "ชั้นกลางเก็บความร้อน");
+        addCloth("เสื้อขนเป็ด (Down Jacket)", 1, "กันหนาวจัด/หิมะ");
+        addCloth("ถุงมือ และหมวกไหมพรม", 1, "ป้องกันปลายนิ้วและศีรษะ");
+        addCloth("ผ้าพันคอหนา", 1, "กันลมหนาว");
+      }
+
+      addCloth("ชุดนอน", sleepwearQty, N >= 5 ? "ทริป 5 วันขึ้นไปแนะนำ 2 ชุด" : "ทริป 1–4 วันแนะนำ 1 ชุด");
+
+      if (isRainy || hasSnow) {
+        addCloth("เสื้อกันฝน / ร่มพับ", 1, isRainy ? "เตรียมพร้อมสำหรับฝนตก" : "ป้องกันหิมะและละอองน้ำ");
+        addCloth("รองเท้ากันน้ำ", 1, "กันลื่นและกันเปียก");
+      }
+
+      if (activities.includes("hiking")) {
+        addCloth("รองเท้าเดินป่า / รองเท้าผ้าใบยึดเกาะดี", 1, "กิจกรรมเดินป่า");
+        addCloth("เสื้อคลุมกันลม (Windbreaker)", 1, "กิจกรรมกลางแจ้ง");
+      }
+      if (activities.includes("snow")) {
+        addCloth("ชุดสกี / กางเกงกันน้ำกันหิมะ", 1, "กิจกรรมเล่นหิมะ");
+        addCloth("แว่นกันหิมะ (Snow Goggles)", 1, "กันแสงสะท้อนจากหิมะ");
+      }
+      if (activities.includes("formal")) {
+        addCloth("ชุดสูท / เบลเซอร์และชุดสุภาพ", 1, "ประชุมทางการ");
+        addCloth("รองเท้าหนัง / รองเท้าสุภาพ", 1, "สำหรับงานทางการ");
+      }
+
+      // Medicine 2 Tiers
+      const baseMeds = [
+        { id: "m_1", name: "ยาแก้ปวดลดไข้ (พาราเซตามอล)", qty: 1, note: "1–2 แผง พกติดตัว", checked: false },
+        { id: "m_2", name: "ยาแก้แพ้ / ลดน้ำมูก", qty: 1, note: "ชนิดไม่ง่วงหรือตามแพทย์สั่ง", checked: false },
+        { id: "m_3", name: "ยาแก้ท้องเสีย และผงเกลือแร่ (ORS)", qty: 1, note: "สำหรับอาหารเป็นพิษ/ท้องเสีย", checked: false },
+        { id: "m_4", name: "ยาแก้เมารถ เมาเรือ เมาเครื่องบิน", qty: 1, note: "ทานก่อนเดินทาง 30 นาที", checked: false },
+        { id: "m_5", name: "พลาสเตอร์ปิดแผล และยาใส่แผล", qty: 1, note: "ชุดปฐมพยาบาลเบื้องต้น", checked: false }
+      ];
+
+      const regionMeds = [];
+      let rmId = 1;
+      const addRM = (name, note) => regionMeds.push({ id: `rm_${rmId++}`, name, qty: 1, note, checked: false });
+
+      if (minT < 10) {
+        addRM("ลิปบาล์ม และครีมบำรุงผิว", "ป้องกันปากแตกและผิวแห้งจากอากาศหนาว");
+        addRM("สเปรย์พ่นจมูกน้ำเกลือ", "ป้องกันจมูกแห้งหรือเลือดกำเดาไหล");
+      }
+      if (maxT > 25) {
+        addRM("สเปรย์กันยุง / โลชั่นกันยุง", "เขตร้อนชื้นป้องกันยุงและแมลง");
+        addRM("ยาทาแก้คันจากแมลงกัด", "ลดอาการระคายเคือง");
+        addRM("ครีมกันแดด (SPF 50+)", "ป้องกันรังสี UV");
+      }
+      if (regionMeds.length === 0) {
+        addRM("ครีมบำรุงผิว และครีมกันแดด", "ดูแลผิวทั่วไปในสภาพอากาศเย็นสบาย");
+      }
+
+      if (isHighAltitude) {
+        addRM("ยาป้องกันโรคแพ้ความสูง (ปรึกษาแพทย์)", "พื้นที่สูง > 2,500 ม. ควรให้แพทย์สั่งจ่าย");
+      }
+
+      return { clothing, baseMeds, regionMeds, isHighAltitude };
+    }
+
+    // Render Functions
+    function renderAll() {
+      if (!appState) return;
+      emptyState.style.display = "none";
+      resultsArea.classList.remove("hidden");
+      headerProgress.classList.remove("hidden");
+
+      const { trip, weather, plan } = appState;
+      weatherLoc.textContent = `แผนจัดกระเป๋า: สภาพอากาศ${weather.title}`;
+      weatherDates.textContent = `${formatThaiDate(trip.start)} – ${formatThaiDate(trip.end)} (${trip.days} วัน ${trip.nights} คืน)`;
+      weatherTemp.textContent = weather.tempRange;
+      weatherRain.textContent = weather.isRainy ? "มีโอกาสฝนตก" : (weather.hasSnow ? "มีหิมะ" : "ไม่มีฝน/หิมะ");
+      weatherCond.textContent = weather.title;
+      weatherAdviceText.textContent = weather.isRainy
+        ? `${weather.advice} และอย่าลืมพกร่มหรือเสื้อกันฝน`
+        : weather.advice;
+
+      altitudeAlert.style.display = plan.isHighAltitude ? "block" : "none";
+
+      renderChecklist(clothingList, plan.clothing);
+      renderChecklist(baseMedList, plan.baseMeds);
+      renderChecklist(regionMedList, plan.regionMeds);
+
+      updateProgressCounts();
+      saveState();
+    }
+
+    function renderChecklist(ulEl, items) {
+      ulEl.innerHTML = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "check-item" + (item.checked ? " checked" : "");
+
+        const label = document.createElement("label");
+        label.className = "check-left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = item.checked;
+        cb.addEventListener("change", () => {
+          item.checked = cb.checked;
+          li.classList.toggle("checked", item.checked);
+          updateProgressCounts();
+          saveState();
+        });
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+        info.innerHTML = `<span class="item-name">${escapeHtml(item.name)}</span><span class="item-note">${escapeHtml(item.note)}</span>`;
+
+        label.appendChild(cb);
+        label.appendChild(info);
+
+        const stepper = document.createElement("div");
+        stepper.className = "qty-stepper";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "qty-btn";
+        minusBtn.setAttribute("aria-label", "ลดจำนวน");
+        minusBtn.textContent = "−";
+        minusBtn.addEventListener("click", () => {
+          if (item.qty > 1) {
+            item.qty--;
+            qtySpan.textContent = item.qty;
+            saveState();
+          }
+        });
+
+        const qtySpan = document.createElement("span");
+        qtySpan.className = "qty-val";
+        qtySpan.textContent = item.qty;
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "qty-btn";
+        plusBtn.setAttribute("aria-label", "เพิ่มจำนวน");
+        plusBtn.textContent = "+";
+        plusBtn.addEventListener("click", () => {
+          item.qty++;
+          qtySpan.textContent = item.qty;
+          saveState();
+        });
+
+        stepper.appendChild(minusBtn);
+        stepper.appendChild(qtySpan);
+        stepper.appendChild(plusBtn);
+
+        li.appendChild(label);
+        li.appendChild(stepper);
+        ulEl.appendChild(li);
+      });
+    }
+
+    function updateProgressCounts() {
+      if (!appState) return;
+      const { clothing, baseMeds, regionMeds } = appState.plan;
+      const cDone = clothing.filter(i => i.checked).length;
+      clothingCountBadge.textContent = `${cDone} / ${clothing.length}`;
+
+      const meds = [...baseMeds, ...regionMeds];
+      const mDone = meds.filter(i => i.checked).length;
+      medCountBadge.textContent = `${mDone} / ${meds.length}`;
+
+      const total = clothing.length + meds.length;
+      const done = cDone + mDone;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      progressText.textContent = `จัดแล้ว ${done} / ${total} (${pct}%)`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    // Custom Clothing Item
+    addClothBtn.addEventListener("click", () => {
+      if (!appState) return;
+      const val = customClothInput.value.trim();
+      if (!val) return;
+      appState.plan.clothing.push({
+        id: `c_custom_${Date.now()}`,
+        name: val,
+        qty: 1,
+        note: "รายการเพิ่มเติม",
+        checked: false
+      });
+      customClothInput.value = "";
+      renderChecklist(clothingList, appState.plan.clothing);
+      updateProgressCounts();
+      saveState();
+    });
+
+    customClothInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addClothBtn.click();
+      }
+    });
+
+    // Reset Checks
+    resetChecksBtn.addEventListener("click", () => {
+      if (!appState) return;
+      [...appState.plan.clothing, ...appState.plan.baseMeds, ...appState.plan.regionMeds].forEach(i => {
+        i.checked = false;
+      });
+      renderAll();
+    });
+
+    // Form Submit
+    tripForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      hideError();
+
+      const dur = updateDurationBadge();
+      if (!dur) {
+        showError("กรุณาระบุวันเดินทางไปและวันเดินทางกลับให้ถูกต้อง");
+        return;
+      }
+
+      const weatherKey = document.querySelector('input[name="weatherType"]:checked')?.value || "mild";
+      const preset = WEATHER_PRESETS[weatherKey];
+      const weather = {
+        ...preset,
+        isRainy: rainyCheck.checked,
+        isHighAltitude: altitudeCheck.checked
+      };
+
+      const laundryEvery = parseInt(laundrySelect.value, 10) || 0;
+      const activities = Array.from(document.querySelectorAll('input[name="activity"]:checked')).map(el => el.value);
+      const plan = buildPackingPlan(dur.days, laundryEvery, activities, weather);
+
+      appState = {
+        trip: {
+          start: startDateInput.value,
+          end: endDateInput.value,
+          days: dur.days,
+          nights: dur.nights
+        },
+        weather,
+        plan
+      };
+
+      renderAll();
+    });
+
+    // Helpers
+    function formatThaiDate(str) {
+      const d = new Date(str + "T00:00:00");
+      return d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          if (appState && appState.plan && appState.trip && appState.weather) {
+            renderAll();
+          }
+        }
+      } catch (_) {}
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
