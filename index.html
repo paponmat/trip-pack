@@ -665,6 +665,57 @@
       font-size: 13px;
       margin-bottom: 12px;
     }
+
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .export-bar .btn {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+      .app-header,
+      .setup-panel,
+      .export-bar,
+      .add-custom-row,
+      #resetChecksBtn,
+      .qty-btn {
+        display: none !important;
+      }
+      .container {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+      }
+      .results-stack {
+        gap: 14px;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 16px;
+        break-inside: avoid;
+      }
+      .weather-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .qty-stepper {
+        border: none;
+      }
+      .qty-val::before {
+        content: "x";
+      }
+    }
   </style>
 </head>
 <body>
@@ -788,6 +839,11 @@
       </div>
 
       <div id="resultsArea" class="results-stack hidden">
+        <div class="export-bar">
+          <button type="button" id="exportImgBtn" class="btn btn-secondary">🖼️ บันทึกเป็นรูปภาพ (PNG)</button>
+          <button type="button" id="printPdfBtn" class="btn btn-secondary">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+        </div>
+
         <!-- Weather Summary -->
         <div class="card weather-card">
           <div class="weather-top">
@@ -1044,7 +1100,9 @@
         { id: "m_4", name: "ยาแก้เมารถ เมาเรือ เมาเครื่องบิน", qty: 1, note: "ทานก่อนเดินทาง 30 นาที", checked: false },
         { id: "m_5", name: "พลาสเตอร์ปิดแผล และยาใส่แผล", qty: 1, note: "ชุดปฐมพยาบาลเบื้องต้น", checked: false },
         { id: "m_6", name: "ยาแก้ไอ และยาละลายเสมหะ", qty: 1, note: "บรรเทาอาการไอ/ระคายคอระหว่างเดินทาง", checked: false },
-        { id: "m_7", name: "ยาโรคประจำตัว", qty: 1, note: "ยารักษาโรคประจำตัวของคุณ และผู้เดินทางทุกคน", checked: false }
+        { id: "m_7", name: "ยาทาแก้คันจากแมลงกัด", qty: 1, note: "ลดอาการระคายเคือง", checked: false },
+        { id: "m_8", name: "ยาลดกรด / ยาแก้จุกเสียดแน่นท้อง", qty: 1, note: "สำหรับอาหารไม่ย่อยหรือกรดไหลย้อน", checked: false },
+        { id: "m_9", name: "ยาโรคประจำตัว", qty: 1, note: "ยาสำหรับโรคประจำตัวของคุณ และผู้เดินทางทุกคน", checked: false }
       ];
 
       const regionMeds = [];
@@ -1284,6 +1342,93 @@
         }
       } catch (_) {}
     }
+
+    // Export as PDF / Print & Export as Image (PNG)
+    document.getElementById("printPdfBtn").addEventListener("click", () => {
+      if (!appState) return;
+      window.print();
+    });
+
+    document.getElementById("exportImgBtn").addEventListener("click", () => {
+      if (!appState) return;
+      const { trip, weather, plan } = appState;
+      const sections = [
+        { title: "เสื้อผ้าและเครื่องแต่งกาย", items: plan.clothing },
+        { title: "ชุดยาสามัญพื้นฐาน", items: plan.baseMeds },
+        { title: "ยาเฉพาะตามสภาพอากาศและภูมิภาค", items: plan.regionMeds }
+      ];
+
+      const width = 820;
+      const pad = 40;
+      const lineH = 30;
+      const headerH = 128;
+      let totalRows = 0;
+      sections.forEach(s => {
+        totalRows += 1.6 + s.items.length;
+      });
+      const height = Math.ceil(headerH + totalRows * lineH + 60);
+
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      // Header Banner
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(0, 0, width, headerH);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = 'bold 24px "Noto Sans Thai", sans-serif';
+      ctx.fillText(`TripPack — สภาพอากาศ${weather.title} (${weather.tempRange})`, pad, 46);
+      ctx.font = '15px "Noto Sans Thai", sans-serif';
+      ctx.fillText(
+        `${formatThaiDate(trip.start)} – ${formatThaiDate(trip.end)} (${trip.days} วัน ${trip.nights} คืน)`,
+        pad,
+        76
+      );
+      const rainLabel = weather.isRainy ? "มีโอกาสฝนตก" : (weather.hasSnow ? "มีหิมะ" : "ไม่มีฝน/หิมะ");
+      ctx.fillText(`ฝน/หิมะ: ${rainLabel}${plan.isHighAltitude ? " • พื้นที่สูง (> 2,500 ม.)" : ""}`, pad, 102);
+
+      let y = headerH + 34;
+      sections.forEach(sec => {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = 'bold 17px "Noto Sans Thai", sans-serif';
+        ctx.fillText(sec.title, pad, y);
+        y += 8;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(width - pad, y);
+        ctx.stroke();
+        y += 26;
+
+        sec.items.forEach(item => {
+          ctx.fillStyle = item.checked ? "#64748b" : "#1e293b";
+          ctx.font = '15px "Noto Sans Thai", sans-serif';
+          const box = item.checked ? "☑" : "☐";
+          ctx.fillText(`${box}  ${item.name}`, pad, y);
+
+          ctx.fillStyle = "#0369a1";
+          ctx.font = 'bold 14px "Noto Sans Thai", sans-serif';
+          const qtyText = `x${item.qty}`;
+          const qtyW = ctx.measureText(qtyText).width;
+          ctx.fillText(qtyText, width - pad - qtyW, y);
+          y += lineH;
+        });
+        y += 14;
+      });
+
+      const link = document.createElement("a");
+      link.download = `trippack-checklist-${trip.start}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
 
     loadState();
   </script>
