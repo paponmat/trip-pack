@@ -211,6 +211,159 @@
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
 
+    /* Date Input dd/mm/yyyy + Calendar Popover */
+    .date-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .date-input-wrap input {
+      padding-right: 38px;
+    }
+
+    .cal-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .cal-btn:hover {
+      background: var(--surface-alt);
+      color: var(--brand);
+    }
+
+    .cal-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 280px;
+      max-width: calc(100vw - 40px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      padding: 12px;
+      z-index: 50;
+      display: none;
+    }
+
+    #cal_endDate {
+      left: auto;
+      right: 0;
+    }
+
+    @media (max-width: 480px) {
+      #cal_endDate {
+        left: 0;
+        right: auto;
+      }
+    }
+
+    .cal-popover.open {
+      display: block;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .cal-select-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .cal-select {
+      width: auto;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .cal-nav-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .cal-day:hover {
+      background: var(--brand-soft);
+      color: var(--brand-hover);
+    }
+
+    .cal-day.today {
+      border: 1px solid var(--brand);
+      font-weight: 700;
+    }
+
+    .cal-day.selected {
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
     /* Weather Radio Cards */
     .weather-grid {
       display: grid;
@@ -619,6 +772,35 @@
       padding: 0 4px;
     }
 
+    .item-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .del-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
     .add-custom-row {
       display: flex;
       gap: 8px;
@@ -680,19 +862,22 @@
 
     @media print {
       @page {
-        margin: 10mm;
+        size: A4 portrait;
+        margin: 8mm;
       }
       body {
         background: #ffffff;
         color: #000000;
-        font-size: 13px;
+        font-size: 12px;
+        line-height: 1.35;
       }
       .app-header,
       .setup-panel,
       .export-bar,
       .add-custom-row,
       #resetChecksBtn,
-      .qty-btn {
+      .qty-btn,
+      .del-btn {
         display: none !important;
       }
       .container {
@@ -706,41 +891,128 @@
       .card {
         box-shadow: none;
         border: 1px solid #cbd5e1;
-        padding: 12px 14px;
-        margin-bottom: 10px;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
         break-inside: auto;
         page-break-inside: auto;
       }
       .weather-card {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+        padding: 10px 14px;
         break-inside: avoid;
         page-break-inside: avoid;
       }
-      .section-header,
+      .weather-top {
+        margin-bottom: 8px;
+      }
+      .weather-loc {
+        font-size: 15px;
+      }
+      .weather-dates {
+        font-size: 11.5px;
+      }
+      .weather-metrics {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .weather-stat {
+        padding: 5px 10px;
+        border-radius: 6px;
+      }
+      .weather-stat-label {
+        font-size: 10px;
+      }
+      .weather-stat-val {
+        font-size: 13px;
+      }
+      .weather-advice {
+        padding: 5px 10px;
+        font-size: 11px;
+        border-radius: 6px;
+      }
+      .section-header {
+        margin-bottom: 8px;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .section-header h2 {
+        font-size: 14px;
+      }
+      .count-badge {
+        font-size: 10.5px;
+        padding: 2px 8px;
+      }
       .sub-heading {
+        font-size: 11px;
+        margin: 8px 0 5px;
         break-after: avoid;
         page-break-after: avoid;
       }
       .checklist {
-        gap: 5px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 10px;
       }
       .check-item {
-        padding: 6px 10px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        gap: 6px;
         break-inside: avoid;
         page-break-inside: avoid;
       }
-      .alert-box {
-        padding: 10px 12px;
-        margin-top: 10px;
-        break-inside: avoid;
-        page-break-inside: avoid;
+      .check-left {
+        gap: 7px;
+      }
+      .check-left input[type="checkbox"] {
+        width: 13px;
+        height: 13px;
+        margin-top: 2px;
+      }
+      .item-name {
+        font-size: 11.5px;
+        line-height: 1.3;
+      }
+      .item-note {
+        font-size: 10px;
+        line-height: 1.25;
       }
       .qty-stepper {
         border: none;
       }
+      .qty-val {
+        font-size: 11.5px;
+        min-width: 20px;
+        padding: 0;
+      }
       .qty-val::before {
         content: "x";
+      }
+      .altitude-alert {
+        padding: 6px 10px;
+        font-size: 10.5px;
+        margin-bottom: 8px;
+      }
+      .alert-box {
+        padding: 8px 12px;
+        margin-top: 8px;
+        font-size: 10px;
+        line-height: 1.35;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .alert-box strong {
+        font-size: 11px;
+        margin-bottom: 3px;
+      }
+      .alert-box ul {
+        margin: 4px 0 0;
+        padding-left: 16px;
+      }
+      .alert-box li {
+        margin-bottom: 2px;
       }
     }
   </style>
@@ -810,11 +1082,19 @@
         <div class="form-row">
           <div class="form-group">
             <label for="startDate">วันเดินทางไป</label>
-            <input type="date" id="startDate" required>
+            <div class="date-input-wrap">
+              <input type="text" id="startDate" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" required>
+              <button type="button" class="cal-btn" data-cal-target="startDate" aria-label="เปิดปฏิทินวันเดินทางไป">📅</button>
+              <div class="cal-popover" id="cal_startDate"></div>
+            </div>
           </div>
           <div class="form-group">
             <label for="endDate">วันเดินทางกลับ</label>
-            <input type="date" id="endDate" required>
+            <div class="date-input-wrap">
+              <input type="text" id="endDate" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" required>
+              <button type="button" class="cal-btn" data-cal-target="endDate" aria-label="เปิดปฏิทินวันเดินทางกลับ">📅</button>
+              <div class="cal-popover" id="cal_endDate"></div>
+            </div>
           </div>
         </div>
 
@@ -936,6 +1216,11 @@
           <div class="sub-heading">ยาเฉพาะตามสภาพอากาศและภูมิภาค</div>
           <ul id="regionMedList" class="checklist"></ul>
 
+          <div class="add-custom-row">
+            <input type="text" id="customMedInput" placeholder="เพิ่มรายการยาเอง (เช่น ยาหยอดตา)...">
+            <button type="button" id="addMedBtn" class="btn btn-secondary">+ เพิ่ม</button>
+          </div>
+
           <div class="alert-box">
             <strong>⚠️ ข้อควรระวังทางกฎหมายและคำแนะนำทางการแพทย์</strong>
             <ul>
@@ -1019,14 +1304,197 @@
 
     const customClothInput = document.getElementById("customClothInput");
     const addClothBtn = document.getElementById("addClothBtn");
+    const customMedInput = document.getElementById("customMedInput");
+    const addMedBtn = document.getElementById("addMedBtn");
     const resetChecksBtn = document.getElementById("resetChecksBtn");
 
     let appState = null;
 
+    // Date Helpers (dd/mm/yyyy <-> YYYY-MM-DD)
+    function parseDMY(str) {
+      if (!str) return null;
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+      if (!m) return null;
+      const day = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10);
+      const year = parseInt(m[3], 10);
+      if (month < 1 || month > 12 || year < 1900 || year > 2100) return null;
+      const d = new Date(year, month - 1, day);
+      if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+      return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    function formatDMY(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
+      const [y, m, d] = isoStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function attachDateMask(inputEl) {
+      inputEl.addEventListener("input", () => {
+        const digits = inputEl.value.replace(/\D/g, "").slice(0, 8);
+        let formatted = digits;
+        if (digits.length > 4) {
+          formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+        } else if (digits.length > 2) {
+          formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+        }
+        inputEl.value = formatted;
+        updateDurationBadge();
+      });
+    }
+
+    attachDateMask(startDateInput);
+    attachDateMask(endDateInput);
+
+    // Custom Calendar Popover (outputs dd/mm/yyyy)
+    const THAI_MONTHS = [
+      "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+      "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+    ];
+    const DOW_LABELS = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
+
+    function renderCalendar(popoverEl, inputEl, viewYear, viewMonth) {
+      popoverEl.innerHTML = "";
+      const header = document.createElement("div");
+      header.className = "cal-header";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "cal-nav-btn";
+      prevBtn.textContent = "‹";
+      prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        let m = viewMonth - 1;
+        let y = viewYear;
+        if (m < 0) { m = 11; y--; }
+        renderCalendar(popoverEl, inputEl, y, m);
+      });
+
+      const selectGroup = document.createElement("div");
+      selectGroup.className = "cal-select-group";
+
+      const monthSelect = document.createElement("select");
+      monthSelect.className = "cal-select";
+      monthSelect.setAttribute("aria-label", "เลือกเดือน");
+      THAI_MONTHS.forEach((mName, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = mName;
+        if (idx === viewMonth) opt.selected = true;
+        monthSelect.appendChild(opt);
+      });
+      monthSelect.addEventListener("click", (e) => e.stopPropagation());
+      monthSelect.addEventListener("change", (e) => {
+        e.stopPropagation();
+        renderCalendar(popoverEl, inputEl, viewYear, parseInt(monthSelect.value, 10));
+      });
+
+      const yearSelect = document.createElement("select");
+      yearSelect.className = "cal-select";
+      yearSelect.setAttribute("aria-label", "เลือกปี");
+      const currentY = new Date().getFullYear();
+      const minY = Math.min(currentY - 2, viewYear);
+      const maxY = Math.max(currentY + 5, viewYear);
+      for (let y = minY; y <= maxY; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === viewYear) opt.selected = true;
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.addEventListener("click", (e) => e.stopPropagation());
+      yearSelect.addEventListener("change", (e) => {
+        e.stopPropagation();
+        renderCalendar(popoverEl, inputEl, parseInt(yearSelect.value, 10), viewMonth);
+      });
+
+      selectGroup.appendChild(monthSelect);
+      selectGroup.appendChild(yearSelect);
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "cal-nav-btn";
+      nextBtn.textContent = "›";
+      nextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        let m = viewMonth + 1;
+        let y = viewYear;
+        if (m > 11) { m = 0; y++; }
+        renderCalendar(popoverEl, inputEl, y, m);
+      });
+
+      header.appendChild(prevBtn);
+      header.appendChild(selectGroup);
+      header.appendChild(nextBtn);
+      popoverEl.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "cal-grid";
+      DOW_LABELS.forEach(d => {
+        const dow = document.createElement("div");
+        dow.className = "cal-dow";
+        dow.textContent = d;
+        grid.appendChild(dow);
+      });
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const today = new Date();
+      const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const selectedIso = parseDMY(inputEl.value);
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        if (iso === todayIso) btn.classList.add("today");
+        if (iso === selectedIso) btn.classList.add("selected");
+        btn.textContent = day;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          inputEl.value = formatDMY(iso);
+          popoverEl.classList.remove("open");
+          updateDurationBadge();
+        });
+        grid.appendChild(btn);
+      }
+
+      popoverEl.appendChild(grid);
+    }
+
+    document.querySelectorAll(".cal-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const targetId = btn.getAttribute("data-cal-target");
+        const inputEl = document.getElementById(targetId);
+        const popoverEl = document.getElementById(`cal_${targetId}`);
+        const isOpen = popoverEl.classList.contains("open");
+        document.querySelectorAll(".cal-popover").forEach(p => p.classList.remove("open"));
+        if (!isOpen) {
+          const parsedIso = parseDMY(inputEl.value) || (targetId === "endDate" ? parseDMY(startDateInput.value) : null);
+          const baseDate = parsedIso ? new Date(parsedIso + "T00:00:00") : new Date();
+          renderCalendar(popoverEl, inputEl, baseDate.getFullYear(), baseDate.getMonth());
+          popoverEl.classList.add("open");
+        }
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".date-input-wrap")) {
+        document.querySelectorAll(".cal-popover").forEach(p => p.classList.remove("open"));
+      }
+    });
+
     // Date Calculation
     function updateDurationBadge() {
-      const s = startDateInput.value;
-      const e = endDateInput.value;
+      const s = parseDMY(startDateInput.value);
+      const e = parseDMY(endDateInput.value);
       if (!s || !e) {
         durationBadge.style.display = "none";
         return null;
@@ -1043,7 +1511,7 @@
       const nights = diffDays - 1;
       durationBadge.className = "duration-pill";
       durationBadge.textContent = `ระยะเวลาทริป: ${diffDays} วัน ${nights} คืน`;
-      return { days: diffDays, nights, start, end };
+      return { days: diffDays, nights, startIso: s, endIso: e };
     }
 
     startDateInput.addEventListener("change", updateDurationBadge);
@@ -1244,8 +1712,31 @@
         stepper.appendChild(qtySpan);
         stepper.appendChild(plusBtn);
 
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.appendChild(stepper);
+
+        if (item.isCustom || (item.id && item.id.includes("_custom_"))) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-btn";
+          delBtn.setAttribute("aria-label", "ลบรายการนี้");
+          delBtn.title = "ลบรายการนี้";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", () => {
+            const idx = items.indexOf(item);
+            if (idx !== -1) {
+              items.splice(idx, 1);
+              renderChecklist(ulEl, items);
+              updateProgressCounts();
+              saveState();
+            }
+          });
+          actions.appendChild(delBtn);
+        }
+
         li.appendChild(label);
-        li.appendChild(stepper);
+        li.appendChild(actions);
         ulEl.appendChild(li);
       });
     }
@@ -1292,6 +1783,31 @@
       }
     });
 
+    // Custom Medicine Item
+    addMedBtn.addEventListener("click", () => {
+      if (!appState) return;
+      const val = customMedInput.value.trim();
+      if (!val) return;
+      appState.plan.regionMeds.push({
+        id: `rm_custom_${Date.now()}`,
+        name: val,
+        qty: 1,
+        note: "รายการเพิ่มเติม",
+        checked: false
+      });
+      customMedInput.value = "";
+      renderChecklist(regionMedList, appState.plan.regionMeds);
+      updateProgressCounts();
+      saveState();
+    });
+
+    customMedInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addMedBtn.click();
+      }
+    });
+
     // Reset Checks
     resetChecksBtn.addEventListener("click", () => {
       if (!appState) return;
@@ -1326,8 +1842,8 @@
 
       appState = {
         trip: {
-          start: startDateInput.value,
-          end: endDateInput.value,
+          start: dur.startIso,
+          end: dur.endIso,
           days: dur.days,
           nights: dur.nights
         },
