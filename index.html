@@ -679,9 +679,13 @@
     }
 
     @media print {
+      @page {
+        margin: 10mm;
+      }
       body {
         background: #ffffff;
         color: #000000;
+        font-size: 13px;
       }
       .app-header,
       .setup-panel,
@@ -697,17 +701,40 @@
         padding: 0;
       }
       .results-stack {
-        gap: 14px;
+        display: block;
       }
       .card {
         box-shadow: none;
         border: 1px solid #cbd5e1;
-        padding: 16px;
-        break-inside: avoid;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        break-inside: auto;
+        page-break-inside: auto;
       }
       .weather-card {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .section-header,
+      .sub-heading {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .checklist {
+        gap: 5px;
+      }
+      .check-item {
+        padding: 6px 10px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .alert-box {
+        padding: 10px 12px;
+        margin-top: 10px;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
       .qty-stepper {
         border: none;
